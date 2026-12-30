@@ -1,7 +1,9 @@
 // Keeps the app working without internet once it has been opened one time.
-const C='law-office-v25';
-const FILES=['./','./index.html','./manifest.webmanifest','./upload-b5b1e6c6714f0ffc.png','./upload-8516ef1d5835db23.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()))});
+const C='law-office-v26';
+const MUST=['./','./index.html','./upload-333127dc6b3f4f1b.html'];
+const FILES=['./manifest.webmanifest','./upload-b5b1e6c6714f0ffc.png','./upload-8516ef1d5835db23.png'];
+// The pages must all download, or the update waits and the old saved copy stays.
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(MUST.map(u=>new Request(u,{cache:'reload'}))).then(()=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{}))))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // Network first, but a weak signal waits at most 4 seconds, and a server error falls back to the saved copy.
 self.addEventListener('fetch',e=>{const req=e.request,url=new URL(req.url);
